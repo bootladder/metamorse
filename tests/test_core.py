@@ -232,6 +232,12 @@ class TestSession(unittest.TestCase):
         _, _, action = self.drive(state, ".-", start=30 * U)
         self.assertEqual(action, Action("sh", "new"))
 
+    def test_settled_branch_survives_char_gap(self):
+        """Regression: 'p' (no extensions) opened early, then the trailing
+        char gap reset it as 'no such code'."""
+        state, _, _ = self.drive(self.session('"p" = { hint = "x" }\n"p a" = { sh = "y" }\n'), ".--.")
+        self.assertIsNotNone(state.node)
+
     def test_unbound_letter_resets(self):
         state, _, action = self.drive(self.session('"a" = { sh = "x" }'), "-...")
         self.assertIsNone(action)

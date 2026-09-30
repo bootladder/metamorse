@@ -69,6 +69,8 @@ class Session:
             return self._reset("word gap")
         if symbol is not Symbol.CHAR_GAP:
             return self._mark(symbol)
+        if not self.marks:
+            return self, (), None              # letter already settled early
         letter = decode(self.marks)
         return self._advance(letter) if letter else self._reset("no such code")
 
