@@ -2,7 +2,8 @@
 event loop; talks over stdin so the daemon can update or dismiss it.
 
 Protocol, one JSON object per line:
-    {"rows": [[letter, code, label, is_branch], ...], "path": "m", "keyed": ".-"}
+    {"rows": [[letter, code, spans, is_branch], ...], "path": "m", "keyed": ".-"}
+        spans: [[text, hit], ...] -- the label, split on the row's letter
     {"hide": true}     withdraw, stay resident
     {"close": true}    exit
 """
@@ -10,6 +11,7 @@ from __future__ import annotations
 
 import json
 import sys
+from itertools import chain
 
 MONO = "monospace"
 BG, FG = "#16161c", "#e8e8ea"
@@ -46,6 +48,17 @@ FOOTER = "hold = dash · tap = dot · single tap (e) dismisses"
 POOL = 24               # rows built up front; more than any sane menu holds
 
 
+def _paint(widget, prefix: str, spans, fg: str, hit_fg: str) -> None:
+    """Fill a one-line Text with `prefix` + spans, hits tagged."""
+    widget.config(state="normal", fg=fg,
+                  width=len(prefix) + sum(len(text) for text, _ in spans))
+    widget.tag_configure("hit", foreground=hit_fg)
+    widget.delete("1.0", "end")
+    widget.insert("end", prefix, (), *chain.from_iterable(
+        (text, "hit" if hit else ()) for text, hit in spans))
+    widget.config(state="disabled")
+
+
 class View:
     """A fixed pool of widgets, built once. Redrawing sets text and colour on
     existing labels -- destroying and reconstructing ~40 widgets per keystroke
@@ -70,7 +83,11 @@ class View:
     def _row(self, frame, n):
         marker = self.tk.Label(frame, font=(MONO, 12), bg=BG, fg=LIVE)
         code = self.tk.Label(frame, font=(MONO, 12, "bold"), bg=BG, anchor="w")
-        label = self.tk.Label(frame, font=(MONO, 12), bg=BG, anchor="w")
+        label = self.tk.Text(frame, font=(MONO, 12), bg=BG, height=1, bd=0,
+                             highlightthickness=0, padx=0, pady=0, wrap="none",
+                             insertwidth=0, exportselection=False, cursor="",
+                             takefocus=0)
+        label.tag_configure("hit", font=(MONO, 12, "bold"))
         marker.grid(row=n, column=0, sticky="w")
         code.grid(row=n, column=1, sticky="w", padx=(2, 10))
         label.grid(row=n, column=2, sticky="w")
@@ -82,12 +99,12 @@ class View:
         self.status.config(text=text, fg=colour)
 
         for (marker, code_w, label_w), row in zip(self.rows, rows):
-            letter, code, label, is_branch = row
+            letter, code, spans, is_branch = row
             state = _match(code, keyed)
             code_fg, label_fg = _row_colors(state, is_branch)
             marker.config(text="▸" if state == "exact" else " ")
             code_w.config(text=f"{code:<6}{letter}", fg=code_fg)
-            label_w.config(text=f"{'›' if is_branch else ' '} {label}", fg=label_fg)
+            _paint(label_w, f"{'›' if is_branch else ' '} ", spans, label_fg, code_fg)
             for widget in (marker, code_w, label_w):
                 widget.grid()
 

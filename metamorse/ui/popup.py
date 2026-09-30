@@ -63,7 +63,7 @@ class PopupObserver:
         self._open()
         self.path, self.branch = path, branch
         self._send({"path": path, "keyed": keyed, "stray": stray,
-                    "rows": [[r.letter, r.code, r.label, r.is_branch]
+                    "rows": [[r.letter, r.code, r.spans, r.is_branch]
                              for r in rows(branch)]})
 
     def close(self) -> None:

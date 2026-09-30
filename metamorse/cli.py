@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import Callable
 
 from . import config, doctor, service
 from .core import (Action, Branch, Demod, Dispatcher, NullObserver,
@@ -183,6 +184,17 @@ def _dispatcher(args, sink) -> Dispatcher:
     return Dispatcher(shell, lambda chord: sink.chord(*parse_chord(chord)))
 
 
+def _reloader(path: Path) -> Callable[[Branch], Branch]:
+    """Re-read the keymap; a broken edit keeps the running one."""
+    def reload(current: Branch) -> Branch:
+        try:
+            return load(path)
+        except (OSError, ValueError) as err:     # TOMLDecodeError is a ValueError
+            print(f"keymap reload failed, keeping current: {err}", file=sys.stderr)
+            return current
+    return reload
+
+
 def run(args, source: str | None = None) -> int:
     """The one run path. `run`, `tap` and `listen` differ only in which input
     they open, whether they narrate, and whether they execute."""
@@ -198,7 +210,7 @@ def run(args, source: str | None = None) -> int:
         starter()            # pay GUI startup now, not on the first menu
 
     session = Session(keymap, source.timing, observer, Demod(source.timing),
-                      Passthrough(settings.immediate))
+                      Passthrough(settings.immediate), _reloader(config.KEYMAP))
     try:
         # The clock comes from the source: evdev stamps CLOCK_REALTIME, audio
         # counts samples, and tick() compares against those stamps directly.

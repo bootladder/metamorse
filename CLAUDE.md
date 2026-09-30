@@ -1,3 +1,27 @@
+# CLAUDE.md
+
+This file is loaded first in every session. It is the entry point for all project context.
+
+## Status: bootstrapping
+
+Prompt engineering for this project is being initialized and iterated. The codebase is mature; this file is not.
+
+- Treat this file as incomplete. Do not infer that absent rules mean no rules.
+- When you learn something non-obvious (commands, invariants, pitfalls, conventions), propose adding it here.
+- Keep additions minimal: only what cannot be read off the code.
+
+## Bootstrap
+
+One step at a time. Each step: do, verify, commit, update this list.
+
+- [x] 1. Entry point: this file exists and declares bootstrap status.
+- [ ] 2. _placeholder_
+- [ ] 3. _placeholder_
+- [ ] 4. _placeholder_
+- [ ] 5. _placeholder_
+
+## Vision (author's prose)
+
 metamorse 
 
 the next level of meta key.  the meta key is the morse code key.

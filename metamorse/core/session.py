@@ -2,13 +2,18 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from typing import Callable
 
 from .decode import decode, extensions, viable
 from .demod import Demod
-from .keymap import DISMISS, Action, Branch, Node
+from .keymap import DISMISS, HELP, Action, Branch, Node
 from .observer import NullObserver, Observer
 from .policy import Emit, Passthrough
 from .symbols import Edge, Symbol, Timing
+
+
+def _same(keymap: Branch) -> Branch:
+    return keymap
 
 
 @dataclass(frozen=True, slots=True)
@@ -20,6 +25,7 @@ class Session:
     observer: Observer = field(default_factory=NullObserver)
     demod: Demod = field(default_factory=Demod)
     passthrough: Passthrough = field(default_factory=Passthrough)
+    reload: Callable[[Branch], Branch] = _same   # run on `t` at root
     marks: tuple[Symbol, ...] = ()
     node: Branch | None = None      # current trie position; None = at root
     entered: str = ""               # the letter that opened `node`
@@ -90,6 +96,11 @@ class Session:
         return self._advance(letter)
 
     def _advance(self, letter: str) -> tuple[Session, tuple[Emit, ...], Action | None]:
+        if self.node is None and letter == HELP:
+            return replace(self, keymap=self.reload(self.keymap))._enter(letter)
+        return self._enter(letter)
+
+    def _enter(self, letter: str) -> tuple[Session, tuple[Emit, ...], Action | None]:
         node = (self.node or self.keymap).children.get(letter)
         if node is None:
             if self.node is not None and letter != DISMISS:
