@@ -1,6 +1,7 @@
 """Core pipeline tests. Stdlib only: python3 -m unittest discover tests"""
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 from metamorse.core.decode import decode, viable
@@ -220,6 +221,16 @@ class TestSession(unittest.TestCase):
         self.assertIsNotNone(state.node)
         _, _, action = self.drive(state, "...", start=30 * U)
         self.assertEqual(action, Action("sh", "git status"))
+
+    def test_help_reloads_keymap(self):
+        """`t` at root re-reads the keymap; edits apply without a restart."""
+        path = Path(self.tmp.name) / "k.toml"
+        path.write_text('"a" = { sh = "old" }')
+        state = replace(Session(load(path)), reload=lambda _: load(path))
+        path.write_text('"a" = { sh = "new" }')
+        state, _, _ = self.drive(state, "-")
+        _, _, action = self.drive(state, ".-", start=30 * U)
+        self.assertEqual(action, Action("sh", "new"))
 
     def test_unbound_letter_resets(self):
         state, _, action = self.drive(self.session('"a" = { sh = "x" }'), "-...")
