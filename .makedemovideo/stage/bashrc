@@ -1,0 +1,5 @@
+# snap alacritty re-points XDG dirs at the passwd home; pin them back to the stage HOME
+export XDG_CONFIG_HOME=$HOME/.config XDG_DATA_HOME=$HOME/.local/share XDG_CACHE_HOME=$HOME/.cache XDG_STATE_HOME=$HOME/.local/state
+PS1='\[\e[1;36m\]\w\[\e[0m\] $ '
+export EDITOR=vim
+export PATH="$HOME/.local/bin:$PATH"

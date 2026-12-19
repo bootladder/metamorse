@@ -1,0 +1,11 @@
+# generated: rebuild with demo.narrate / demo.record --reprocess / demo.shoot / demo.render
+takes/
+out/
+review/
+bin/
+__pycache__/
+audio/*/*.wav
+audio/*/durations.json
+# kept: demo/ stage/ tools/ storyboards/ state.md hooks.md, audio/<board>/*.json (clip text) and audio/<board>/raw/ (genuine voice)
+rehearse/
+rehearse/

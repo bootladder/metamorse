@@ -1,0 +1,9 @@
+user_pref("browser.startup.page", 1);
+user_pref("browser.startup.homepage", "https://github.com/bootladder/metamorse");
+user_pref("browser.aboutwelcome.enabled", false);
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("browser.startup.homepage_override.mstone", "ignore");
+user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);
+user_pref("toolkit.telemetry.reportingpolicy.firstRun", false);
+user_pref("browser.tabs.firefox-view", false);
+user_pref("sidebar.revamp", false);

@@ -1,0 +1,23 @@
+"""Feature inventory (README, keymap.toml, CLI). Hand-kept: add a row when metamorse gains a feature. Core claim first."""
+FEATURES = {
+    "dispatch": "Hold Meta in Morse patterns to dispatch commands (core claim)",
+    "e-contract": "A bare tap decodes to e: dispatches nothing, passes through as plain Meta",
+    "chords": "Meta+x chords keep working untouched",
+    "branches": "Space-separated paths: a letter opens a branch (which-key style)",
+    "osd": "On-screen menu of the branch, with Morse codes; row letter highlighted in labels",
+    "live": "Live keying feedback: reachable rows lit, dead rows faded",
+    "stray": "Wrong letter: 'x' not here, menu stays open",
+    "dismiss": "A tap (e) dismisses an open menu",
+    "help": "t (one dash) auto-bound to a menu of every binding",
+    "reload": "t at root reloads the keymap; a broken edit keeps the running one",
+    "timeout": "A half-typed sequence gives up after `hold`",
+    "key-action": "key = \"super+c\" synthesizes a chord",
+    "tap-cmd": "metamorse tap: decode to stdout, dispatch nothing (tuning `unit`)",
+    "keys-cmd": "metamorse keys: keymap as a tree",
+    "config": "Keymap is a plain TOML file; metamorse edit opens it",
+    "doctor": "metamorse doctor: a fix printed for each failure",
+    "install": "Transparent install: footprint printed, asks per step, --uninstall",
+    "service": "systemd user unit, metamorse logs",
+    "platforms": "Linux, Windows, macOS single binaries",
+    "tone": "Key with a guitar: metamorse listen / tune",
+}

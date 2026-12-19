@@ -1,0 +1,3 @@
+# staged settings: the Meta key is scripted (metamorse_stage.py); unit a touch slower than default for legibility
+input = "script"
+unit = 0.12

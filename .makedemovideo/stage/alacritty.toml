@@ -1,0 +1,12 @@
+# staged terminal look (the snap would otherwise read the author's ~/.config/alacritty)
+[window]
+padding = { x = 18, y = 14 }
+dimensions = { columns = 92, lines = 26 }
+
+[font]
+normal = { family = "JetBrains Mono" }
+size = 11.0
+
+[colors.primary]
+background = "#16161c"
+foreground = "#e8e8ea"
