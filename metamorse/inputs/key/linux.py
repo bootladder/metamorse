@@ -7,7 +7,9 @@ platform, never by name.
 """
 from __future__ import annotations
 
+import errno
 import select
+import sys
 import time
 from dataclasses import dataclass
 from typing import Iterator
@@ -16,6 +18,7 @@ from ...core.symbols import Edge
 from .. import Input
 
 TICK = 0.005         # resolution of the trailing-gap check
+SINK_NAME = "metamorse"      # our uinput device: never read as a keyboard
 
 DEFAULT_KEY = "leftmeta"     # evdev's name for it; see the package docstring
 
@@ -34,13 +37,21 @@ def require_evdev():
 
 
 def find_keyboards(evdev) -> list:
-    """Devices advertising the alphabet -- real keyboards, not mice or lids."""
+    """Devices advertising the alphabet -- real keyboards, not mice or lids.
+
+    Not our own sink: it advertises every key, and one left by an earlier
+    instance still exiting (a restart, a container rollout) would be read as
+    a keyboard and then vanish under us.
+    """
     probe = {evdev.ecodes.KEY_A, evdev.ecodes.KEY_Z, evdev.ecodes.KEY_SPACE}
     found = []
     for path in evdev.list_devices():
         device = evdev.InputDevice(path)
         keys = set(device.capabilities().get(evdev.ecodes.EV_KEY, []))
-        found.append(device) if probe <= keys else device.close()
+        if probe <= keys and device.name != SINK_NAME:
+            found.append(device)
+        else:
+            device.close()
     return found
 
 
@@ -75,7 +86,7 @@ class Sink:
 def open_sink(evdev):
     from evdev import UInput
     try:
-        return Sink(UInput(name="metamorse"), evdev)
+        return Sink(UInput(name=SINK_NAME), evdev)
     except (PermissionError, OSError) as exc:
         raise SystemExit(
             f"cannot open /dev/uinput ({exc}).\n"
@@ -92,7 +103,17 @@ def events(evdev, devices: list, key: int, timeout: float) -> Iterator[Edge | No
             yield None
             continue
         for fd in ready:
-            for event in fds[fd].read():
+            try:
+                batch = fds[fd].read()
+            except OSError as err:
+                if err.errno != errno.ENODEV:
+                    raise
+                gone = fds.pop(fd)              # unplugged: carry on with the rest
+                print(f"keyboard gone: {gone.name}", file=sys.stderr, flush=True)
+                if not fds:
+                    raise SystemExit("no keyboard left") from err
+                continue
+            for event in batch:
                 if event.type == evdev.ecodes.EV_KEY and event.code == key:
                     if event.value != 2:            # ignore autorepeat
                         yield Edge(bool(event.value), event.timestamp())

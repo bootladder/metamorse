@@ -181,7 +181,16 @@ def _dispatcher(args, sink) -> Dispatcher:
     safe for tuning `unit` against real keying."""
     if getattr(args, "dry_run", False) or getattr(args, "tap", False):
         return Dispatcher(lambda command: None, lambda chord: None)
-    return Dispatcher(shell, lambda chord: sink.chord(*parse_chord(chord)))
+
+    def run_sh(command: str) -> None:
+        print(f"sh: {command}", flush=True)
+        shell(command)
+
+    def run_key(chord: str) -> None:
+        print(f"key: {chord}", flush=True)
+        sink.chord(*parse_chord(chord))
+
+    return Dispatcher(run_sh, run_key)
 
 
 def _reloader(path: Path) -> Callable[[Branch], Branch]:
