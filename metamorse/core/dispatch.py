@@ -55,12 +55,22 @@ def spawn_argv(command: str, prefix: str = "") -> list[str] | str:
 
 
 def shell(command: str) -> None:
-    """Detached so a slow command never stalls the event loop."""
+    """Detached so a slow command never stalls the event loop.
+
+    Bare, the program's own chatter is discarded. Through METAMORSE_SPAWN the
+    program's output goes wherever the prefix sends it (systemd-run: the
+    journal), so what reaches stderr here is the prefix's own complaint --
+    the one thing that says why nothing opened. Keep it.
+    """
     argv = spawn_argv(command, os.environ.get("METAMORSE_SPAWN", ""))
-    subprocess.Popen(argv, shell=isinstance(argv, str),
-                     stdin=subprocess.DEVNULL,
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                     **_detach())
+    bare = isinstance(argv, str)
+    try:
+        subprocess.Popen(argv, shell=bare,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL if bare else None,
+                         **_detach())
+    except OSError as err:
+        print(f"could not run {argv[0]!r}: {err}", file=sys.stderr, flush=True)
 
 
 def parse_chord(chord: str) -> tuple[list[str], str]:
