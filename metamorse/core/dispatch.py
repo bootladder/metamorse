@@ -1,6 +1,8 @@
 """Action execution. The only module that runs foreign code."""
 from __future__ import annotations
 
+import os
+import shlex
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -39,9 +41,23 @@ def _detach() -> dict:
     return {"start_new_session": True}
 
 
+def spawn_argv(command: str, prefix: str = "") -> list[str] | str:
+    """What to run for `command`. Bare, it is the command line itself.
+
+    With METAMORSE_SPAWN set, it is that prefix around `sh -c command`. In a
+    container the daemon's own filesystem has no alacritty and no display of
+    its own, so the prefix hands the command to the desktop instead:
+    "systemd-run --user --collect --quiet --" asks the session's systemd to
+    start it, with the session's environment, as if launched from the panel.
+    """
+    words = shlex.split(prefix)
+    return [*words, "sh", "-c", command] if words else command
+
+
 def shell(command: str) -> None:
     """Detached so a slow command never stalls the event loop."""
-    subprocess.Popen(command, shell=True,
+    argv = spawn_argv(command, os.environ.get("METAMORSE_SPAWN", ""))
+    subprocess.Popen(argv, shell=isinstance(argv, str),
                      stdin=subprocess.DEVNULL,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                      **_detach())

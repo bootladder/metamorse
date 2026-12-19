@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from metamorse import config
-from metamorse.core.dispatch import Dispatcher, parse_chord
+from metamorse.core.dispatch import Dispatcher, parse_chord, spawn_argv
 from metamorse.core.keymap import Action, load
 
 
@@ -21,6 +21,20 @@ class TestParseChord(unittest.TestCase):
     def test_rejects_empty(self):
         with self.assertRaises(ValueError):
             parse_chord("+")
+
+
+class TestSpawnArgv(unittest.TestCase):
+    def test_bare_is_the_command_line(self):
+        self.assertEqual(spawn_argv("git status; read"), "git status; read")
+
+    def test_blank_prefix_is_bare(self):
+        self.assertEqual(spawn_argv("xkill", "  "), "xkill")
+
+    def test_prefix_wraps_sh_c(self):
+        self.assertEqual(
+            spawn_argv("alacritty -e 'htop'", "systemd-run --user --collect --"),
+            ["systemd-run", "--user", "--collect", "--",
+             "sh", "-c", "alacritty -e 'htop'"])
 
 
 class TestDispatcher(unittest.TestCase):
