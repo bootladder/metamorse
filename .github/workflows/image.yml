@@ -1,5 +1,5 @@
 # Container image on every push to main: ghcr.io/bootladder/metamorse:<commit>.
-# The build lives in the infra repo (APP-CONTRACT.md), shared by every app repo.
+# The build lives in the public bootladder/workflows, shared by every app repo.
 name: image
 on:
   push:
@@ -10,4 +10,4 @@ permissions:
   packages: write
 jobs:
   image:
-    uses: bootladder/infra/.github/workflows/image.yml@main
+    uses: bootladder/workflows/.github/workflows/image.yml@v1
